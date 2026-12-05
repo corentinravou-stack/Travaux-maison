@@ -109,6 +109,21 @@ button:disabled { opacity: 0.35; cursor: default; }
   padding: 0 10px 4px 0;
 }
 
+/* Bouton « ✓ Valider » de la fiche d'un travail */
+.valider {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--accent-texte);
+  font-weight: 700;
+}
+.valider span { font-size: 1.1rem; line-height: 1; }
+
 .bascule { display: flex; background: var(--surface-2); border-radius: 10px; padding: 3px; flex-shrink: 0; }
 .bascule a {
   padding: 6px 10px;
@@ -154,6 +169,21 @@ button:disabled { opacity: 0.35; cursor: default; }
 }
 .navigation a span { font-size: 1.3rem; }
 .navigation a.actif { color: var(--accent); font-weight: 600; }
+.navigation a { position: relative; }
+/* Nombre de choses à acheter, sur l'onglet « Courses » */
+.pastille {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-texte);
+  font-size: 0.7rem;
+  line-height: 18px;
+  text-align: center;
+}
 
 @media (min-width: 900px) {
   .navigation {
@@ -178,6 +208,7 @@ button:disabled { opacity: 0.35; cursor: default; }
   }
   .navigation a span { font-size: 1.1rem; }
   .navigation a.actif { background: var(--accent-doux); }
+  .pastille { position: static; margin-left: auto; }
   #app { padding-left: 200px; }
   .page { padding-bottom: 120px; }
 }
@@ -508,6 +539,61 @@ textarea { resize: vertical; }
 }
 .boutons { display: flex; flex-wrap: wrap; gap: 8px; }
 .bouton-fichier { cursor: pointer; }
+
+/* Gros bouton en bas de la fiche de création */
+.bouton-bas { display: flex; width: 100%; margin-top: 32px; }
+
+/* --- Liste d'achats et écran « Courses » ---------------------------- */
+
+.liste-achats { display: flex; flex-direction: column; gap: 6px; }
+.ligne-achat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 2px 2px 0;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+}
+.case-achat {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 42px;
+  cursor: pointer;
+}
+.case-achat input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.libelle-achat {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 8px 9px 0;
+  border: none;
+  background: none;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+input.libelle-achat:focus { outline: none; border-bottom: 2px solid var(--accent); }
+.ligne-achat .bouton-icone { border: none; background: none; }
+.ligne-achat.achete .libelle-achat { text-decoration: line-through; color: var(--texte-doux); }
+.ligne-achat.achete { background: var(--surface-2); }
+
+.groupe-courses { margin-bottom: 18px; }
+.groupe-courses .ligne-achat { margin-top: 6px; }
+.ligne-courses { cursor: pointer; }
+.titre-courses {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 2px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.titre-courses small { display: block; color: var(--texte-doux); font-size: 0.8rem; font-weight: 400; }
+.titre-courses > span:last-child { color: var(--texte-doux); font-size: 1.4rem; }
 
 /* --- Feuille (panneau du bas) --------------------------------------- */
 

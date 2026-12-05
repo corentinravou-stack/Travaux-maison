@@ -3,11 +3,11 @@
 // =====================================================================
 
 import { actions, puce } from '../ui.js';
-import { modifier, creerZone } from '../donnees.js';
+import { modifierFiche, creerZone } from '../donnees.js';
 
 export const NOUVELLE_PIECE = '__nouvelle__';
 
-/** Bouton placé au bout de la rangée de pièces d'une feuille d'ajout. */
+/** Bouton placé au bout de la rangée de pièces de la feuille « Nouveau chantier ». */
 export const boutonNouvellePiece = '<button type="button" class="puce-ajout" data-action="nouvelle-piece-puce">+ Nouvelle pièce</button>';
 
 /** Option placée en fin de liste déroulante « Pièce ». */
@@ -18,7 +18,7 @@ function demanderNom() {
   return nom || null;
 }
 
-// Dans une feuille d'ajout : crée la pièce et la sélectionne.
+// Dans la feuille « Nouveau chantier » : crée la pièce et la sélectionne.
 actions['nouvelle-piece-puce'] = (el) => {
   const nom = demanderNom();
   if (!nom) return;
@@ -38,6 +38,6 @@ actions['choisir-zone'] = (el) => {
     if (!nom) { actions['rendre'](); return; }
     zoneId = creerZone(nom).id;
   }
-  modifier(table, id, { zone_id: zoneId });
+  modifierFiche(table, id, { zone_id: zoneId });
   actions['rendre']();
 };

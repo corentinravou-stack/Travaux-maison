@@ -3,7 +3,10 @@
 // Aucun accès réseau ici : uniquement de la lecture des données chargées.
 // =====================================================================
 
-export const TABLES = ['biens', 'zones', 'chantiers', 'phases', 'travaux', 'dependances'];
+export const TABLES = ['biens', 'zones', 'chantiers', 'phases', 'travaux', 'dependances', 'achats'];
+
+/** Identifiant d'un travail en cours de création (pas encore enregistré). */
+export const NOUVEAU = 'nouveau';
 
 export const STATUTS = [
   { id: 'a_faire', label: 'À faire', icone: '○' },
@@ -21,6 +24,9 @@ export const etat = {
   donnees: Object.fromEntries(TABLES.map((t) => [t, []])),
   utilisateur: null,
   bienId: null, // V1 : un seul bien, le premier créé
+  // Travail en cours de création : { travail, achats, prerequis }.
+  // Rien n'est enregistré tant qu'on n'a pas touché « ✓ Valider ».
+  brouillon: null,
 };
 
 export function remplacerDonnees(donnees) {
@@ -60,10 +66,10 @@ export const tachesDe = (chantierId) => travauxActifs().filter((t) => t.chantier
 
 /** Travaux qui doivent être faits AVANT celui-ci. */
 export function prerequis(travailId) {
-  return etat.donnees.dependances
-    .filter((d) => d.travail_id === travailId)
-    .map((d) => parId('travaux', d.bloque_par_id))
-    .filter(travailVisible);
+  const ids = travailId === NOUVEAU
+    ? etat.brouillon?.prerequis || []
+    : etat.donnees.dependances.filter((d) => d.travail_id === travailId).map((d) => d.bloque_par_id);
+  return ids.map((id) => parId('travaux', id)).filter(travailVisible);
 }
 
 /** Travaux qui attendent celui-ci. */
@@ -72,6 +78,14 @@ export function dependants(travailId) {
     .filter((d) => d.bloque_par_id === travailId)
     .map((d) => parId('travaux', d.travail_id))
     .filter(travailVisible);
+}
+
+/** Liste d'achats d'un travail : à acheter d'abord, puis déjà achetés. */
+export function achatsDe(travailId) {
+  const liste = travailId === NOUVEAU
+    ? etat.brouillon?.achats || []
+    : etat.donnees.achats.filter((a) => a.travail_id === travailId);
+  return [...liste].sort((a, b) => a.achete - b.achete || parOrdre(a, b));
 }
 
 /** Prérequis pas encore faits : si la liste n'est pas vide, le travail est bloqué. */

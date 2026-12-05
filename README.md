@@ -16,6 +16,12 @@ téléphone comme une application.
 - **Partage en temps réel** : une modification apparaît chez l'autre en quelques secondes.
 - **Corbeille** de 30 jours, **export / import** d'une sauvegarde, sauvegarde automatique quotidienne.
 
+## Ajouté en V1.1
+
+- Le **+** ouvre directement la **fiche complète** du travail, validée avec **✓ Valider**.
+- **Liste d'achats** dans chaque travail (« 2 sacs de plâtre »…), à cocher quand c'est acheté.
+- Écran **Courses** : tous les achats restants de tous les travaux, pour faire les courses en une fois.
+
 Prévu dans la base mais pas encore affiché : budget estimé et réel, gestion de plusieurs biens.
 
 ## Architecture
@@ -41,6 +47,7 @@ Téléphone / ordinateur ──► Page web (GitHub Pages, gratuit)
 | `js/vues/` | Un fichier par groupe d'écrans |
 | `js/lib/` | Bibliothèque officielle Supabase (copie de la version 2.118.0) |
 | `supabase/schema.sql` | Création des tables et règles de sécurité |
+| `supabase/migrations/` | Modifications de la base ajoutées depuis (à exécuter une fois chacune, dans l'ordre) |
 | `EVOLUTIONS.md` | Liste des évolutions demandées |
 | `sauvegarde/` | Fichiers du dépôt privé de sauvegarde quotidienne |
 

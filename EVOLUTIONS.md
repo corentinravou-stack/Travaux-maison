@@ -3,27 +3,27 @@
 Liste tenue au fil des retours d'usage. Les demandes de la V1.1 seront
 traitées ensemble, après 2 à 3 semaines d'utilisation.
 
-## V1.1 — à faire
+## À confirmer
 
-- **Bouton « ✓ Valider » sur la fiche d'un travail** (création et modification) :
-  aujourd'hui chaque champ s'enregistre seul et on sort avec « ‹ Retour », ce
-  qui n'est pas naturel. Ajouter une coche de validation qui enregistre et
-  ramène à l'écran précédent.
-- **Ouvrir directement la fiche complète à la création d'un travail**, au lieu
-  de la feuille d'ajout rapide (intitulé, pièce, priorité) suivie de « Plus de
-  détails ». À combiner avec le bouton « ✓ Valider » ci-dessus.
-- **Liste d'achats dans chaque travail** : liste libre de choses à acheter
-  (« 2 sacs de plâtre », « chevilles 6 mm »…). On tape une ligne pour l'ajouter,
-  on la coche quand c'est acheté, on peut la modifier ou la supprimer.
-  Technique : nouvelle table `achats` (travail, libellé, acheté oui/non, ordre),
-  donc une migration SQL à exécuter dans Supabase.
-- **Écran « Courses »** (confirmé) : regroupe tous les achats non cochés de
-  tous les travaux, avec le nom du travail, pour faire les courses en une fois.
-  Cocher depuis cet écran coche aussi dans le travail.
-- **Supprimer la feuille d'ajout rapide** (confirmé) : le « + » ouvre
-  directement la fiche complète (voir plus haut). Pas d'option « ajouter et
-  continuer ».
-- *Proposé, à confirmer* : bouton « Changer mon mot de passe » dans Réglages.
+- *Proposé* : bouton « Changer mon mot de passe » dans Réglages.
+
+## V1.1 — fait le 05/12/2026
+
+- **Fiche complète à la création** : le « + » ouvre directement la fiche
+  complète (la feuille d'ajout rapide et « Plus de détails » sont supprimées).
+  Rien n'est enregistré avant « ✓ Valider » ; « ‹ » abandonne la saisie
+  (confirmation demandée si quelque chose a été saisi).
+- **Bouton « ✓ Valider »** en haut de la fiche (création et modification) :
+  enregistre et ramène à l'écran précédent. En modification, les champs
+  continuent aussi de s'enregistrer seuls, rien n'est perdu en sortant par « ‹ ».
+- **Liste d'achats dans chaque travail** : ajouter une ligne (Entrée ou
+  « Ajouter »), la cocher, la modifier, la supprimer (🗑). Les lignes cochées
+  passent en bas, barrées. Table `achats`, migration
+  `supabase/migrations/2026-12-05-achats.sql`.
+- **Écran « Courses »** (nouvel onglet 🛒, avec le nombre de choses à acheter) :
+  tous les achats non cochés, regroupés par travail. Cocher ici coche dans le
+  travail ; la ligne reste affichée barrée jusqu'au changement d'écran, pour
+  pouvoir corriger une erreur.
 
 ## Déjà corrigé
 

@@ -61,9 +61,23 @@ async function creerSupabase() {
       await client.auth.signOut();
     },
 
+    // Vrai tant que la table « achats » n'a pas été créée dans Supabase
+    // (migration supabase/migrations/2026-12-05-achats.sql pas encore exécutée).
+    achatsAbsents: false,
+
     async toutCharger() {
       const reponses = await Promise.all(TABLES.map((t) => client.from(t).select('*')));
-      return Object.fromEntries(TABLES.map((t, i) => [t, verifier(reponses[i])]));
+      return Object.fromEntries(TABLES.map((t, i) => {
+        // Sans la table « achats », le reste de l'application doit continuer de marcher.
+        if (t === 'achats') {
+          this.achatsAbsents = Boolean(reponses[i].error);
+          if (reponses[i].error) {
+            console.warn('Table « achats » indisponible :', reponses[i].error.message);
+            return [t, []];
+          }
+        }
+        return [t, verifier(reponses[i])];
+      }));
     },
 
     async inserer(table, ligne) {
@@ -111,7 +125,7 @@ const REGLES_SUPPRESSION = {
   zones: [['chantiers', 'zone_id', 'null'], ['travaux', 'zone_id', 'null']],
   chantiers: [['phases', 'chantier_id', 'cascade'], ['travaux', 'chantier_id', 'cascade']],
   phases: [['travaux', 'phase_id', 'null']],
-  travaux: [['dependances', 'travail_id', 'cascade'], ['dependances', 'bloque_par_id', 'cascade']],
+  travaux: [['dependances', 'travail_id', 'cascade'], ['dependances', 'bloque_par_id', 'cascade'], ['achats', 'travail_id', 'cascade']],
 };
 
 function creerDemo() {
@@ -139,6 +153,7 @@ function creerDemo() {
 
   return {
     mode: 'demo',
+    achatsAbsents: false,
     async utilisateur() { return { id: null, email: 'mode démo' }; },
     async connexion() {},
     async deconnexion() {},

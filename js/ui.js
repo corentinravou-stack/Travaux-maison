@@ -69,3 +69,25 @@ export function puce(nom, option, coche) {
 export function puces(nom, options, valeur, suite = '') {
   return `<div class="puces">${options.map((o) => puce(nom, o, o.id === valeur)).join('')}${suite}</div>`;
 }
+
+// --- Retour à l'écran précédent ----------------------------------------
+// Chaque écran visité garde sa « profondeur » dans l'historique du
+// navigateur : on sait ainsi s'il existe un écran précédent dans
+// l'application (sinon, revenir ferait quitter l'application).
+
+let profondeur = typeof history.state?.profondeur === 'number' ? history.state.profondeur : 0;
+if (typeof history.state?.profondeur !== 'number') history.replaceState({ ...history.state, profondeur }, '');
+
+window.addEventListener('hashchange', () => {
+  if (typeof history.state?.profondeur === 'number') profondeur = history.state.profondeur; // précédent / suivant
+  else {
+    profondeur += 1; // nouvel écran
+    history.replaceState({ profondeur }, '');
+  }
+});
+
+/** Revient à l'écran précédent, ou à `defaut` s'il n'y en a pas. */
+export function revenir(defaut) {
+  if (profondeur > 0) history.back();
+  else location.hash = defaut;
+}

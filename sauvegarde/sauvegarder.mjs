@@ -12,7 +12,7 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 
-const TABLES = ['biens', 'zones', 'chantiers', 'phases', 'travaux', 'dependances'];
+const TABLES = ['biens', 'zones', 'chantiers', 'phases', 'travaux', 'dependances', 'achats'];
 const url = process.env.SUPABASE_URL?.replace(/\/$/, '');
 const cle = process.env.SUPABASE_SECRET_KEY;
 
@@ -32,6 +32,11 @@ for (const table of TABLES) {
     const reponse = await fetch(`${url}/rest/v1/${table}?select=*`, {
       headers: { ...entetes, Range: `${debut}-${debut + 999}` },
     });
+    // Table « achats » pas encore créée (migration V1.1 non exécutée) : on continue sans.
+    if (!reponse.ok && table === 'achats' && reponse.status === 404) {
+      console.warn('Table achats absente : ignorée.');
+      break;
+    }
     if (!reponse.ok) {
       console.error(`Échec sur la table ${table} : ${reponse.status} ${await reponse.text()}`);
       process.exit(1);
@@ -48,4 +53,4 @@ await writeFile(
   `sauvegardes/${jour}.json`,
   JSON.stringify({ application: 'travaux-maison', version: 1, exporte_le: new Date().toISOString(), donnees }, null, 2),
 );
-console.log(`Sauvegarde ${jour} : ${donnees.travaux.length} travaux, ${donnees.chantiers.length} chantiers.`);
+console.log(`Sauvegarde ${jour} : ${donnees.travaux.length} travaux, ${donnees.chantiers.length} chantiers, ${donnees.achats.length} achats.`);

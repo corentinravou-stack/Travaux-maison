@@ -99,7 +99,7 @@ export function vueChantier(id, enKanban) {
       <h2>${phase ? esc(phase.nom) : 'Sans phase'}
         <span class="compteur">${liste.filter((t) => t.statut === 'fait').length}/${liste.length}</span></h2>
       <div class="liste">${ordonner(liste).map((t) => carteTravail(t, { afficherChantier: false })).join('')}</div>
-      <button class="ajouter-ligne" data-action="ajout-rapide" data-chantier="${id}" data-phase="${phase ? phase.id : ''}">+ Ajouter une tâche</button>
+      <button class="ajouter-ligne" data-action="nouveau-travail" data-chantier="${id}" data-phase="${phase ? phase.id : ''}">+ Ajouter une tâche</button>
     </section>`;
 
   const sansPhase = taches.filter((t) => !t.phase_id || !phases.some((p) => p.id === t.phase_id));
@@ -129,7 +129,7 @@ export function vueChantier(id, enKanban) {
     retour: '#/chantiers',
     large: enKanban,
     bascule: { liste: `#/chantier/${id}`, kanban: `#/chantier/${id}/kanban`, actif: enKanban ? 'kanban' : 'liste' },
-    fab: { action: 'ajout-rapide', chantier: id, libelle: 'Nouvelle tâche' },
+    fab: { action: 'nouveau-travail', chantier: id, libelle: 'Nouvelle tâche' },
     contenu: resume + corps,
   };
 }

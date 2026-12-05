@@ -6,7 +6,7 @@
 // =====================================================================
 
 import { CONFIG } from './config.js';
-import { etat, parId, remplacerDonnees } from './store.js';
+import { etat, parId, remplacerDonnees, NOUVEAU } from './store.js';
 import { toast } from './ui.js';
 
 let backend;
@@ -64,9 +64,25 @@ export async function supprimer(table, filtre) {
   await recharger();
 }
 
+/**
+ * Modification depuis une fiche : enregistre en base, ou seulement dans
+ * le brouillon si le travail est en cours de création.
+ */
+export function modifierFiche(table, id, champs) {
+  if (table === 'travaux' && id === NOUVEAU) {
+    Object.assign(etat.brouillon.travail, champs);
+    return Promise.resolve();
+  }
+  return modifier(table, id, champs);
+}
+
 // --- Opérations métier -----------------------------------------------
 
-export function creerTravail(champs) {
+/**
+ * Crée un travail, avec si besoin ses achats et ses prérequis
+ * (cas de la fiche de création, validée d'un coup).
+ */
+export function creerTravail(champs, { achats = [], prerequis = [] } = {}) {
   const ligne = {
     id: nouvelId(),
     bien_id: etat.bienId,
@@ -85,8 +101,50 @@ export function creerTravail(champs) {
     supprime_le: null,
     ...champs,
   };
-  inserer('travaux', ligne);
+  const lignesAchats = achats.map((a, i) => ligneAchat(ligne.id, a.libelle, { achete: a.achete, ordre: i }));
+  const dependances = prerequis.map((id) => ({ travail_id: ligne.id, bloque_par_id: id }));
+  etat.donnees.travaux.push(ligne);
+  etat.donnees.achats.push(...lignesAchats);
+  etat.donnees.dependances.push(...dependances);
+  // Le travail doit exister en base avant ses achats et prérequis : on enchaîne.
+  enregistrer((async () => {
+    await backend.inserer('travaux', ligne);
+    for (const a of lignesAchats) await backend.inserer('achats', a);
+    for (const d of dependances) await backend.inserer('dependances', d);
+  })());
   return ligne;
+}
+
+/** Valeurs par défaut d'une ligne de la liste d'achats. */
+export function ligneAchat(travailId, libelle, champs = {}) {
+  return { id: nouvelId(), travail_id: travailId, libelle, achete: false, ordre: 0, ...champs };
+}
+
+/** Ajoute un achat en fin de liste (dans le brouillon si le travail est en création). */
+export function creerAchat(travailId, libelle) {
+  const liste = travailId === NOUVEAU
+    ? etat.brouillon.achats
+    : etat.donnees.achats.filter((a) => a.travail_id === travailId);
+  const ordre = liste.reduce((max, a) => Math.max(max, (a.ordre ?? 0) + 1), 0);
+  const achat = ligneAchat(travailId, libelle, { ordre });
+  if (travailId === NOUVEAU) etat.brouillon.achats.push(achat);
+  else inserer('achats', achat);
+  return achat;
+}
+
+export function modifierAchat(id, champs) {
+  const brouillon = etat.brouillon?.achats.find((a) => a.id === id);
+  if (brouillon) return Object.assign(brouillon, champs);
+  return modifier('achats', id, champs);
+}
+
+export function supprimerAchat(id) {
+  if (etat.brouillon?.achats.some((a) => a.id === id)) {
+    etat.brouillon.achats = etat.brouillon.achats.filter((a) => a.id !== id);
+    return Promise.resolve();
+  }
+  etat.donnees.achats = etat.donnees.achats.filter((a) => a.id !== id);
+  return enregistrer(backend.supprimer('achats', { id }));
 }
 
 export function creerChantier(champs, nomsPhases = []) {
@@ -130,10 +188,18 @@ export const mettreALaCorbeille = (table, id) => modifier(table, id, { supprime_
 export const sortirDeLaCorbeille = (table, id) => modifier(table, id, { supprime_le: null });
 
 export function ajouterPrerequis(travailId, prerequisId) {
+  if (travailId === NOUVEAU) {
+    etat.brouillon.prerequis.push(prerequisId);
+    return Promise.resolve();
+  }
   return inserer('dependances', { travail_id: travailId, bloque_par_id: prerequisId });
 }
 
 export function retirerPrerequis(travailId, prerequisId) {
+  if (travailId === NOUVEAU) {
+    etat.brouillon.prerequis = etat.brouillon.prerequis.filter((id) => id !== prerequisId);
+    return Promise.resolve();
+  }
   etat.donnees.dependances = etat.donnees.dependances.filter(
     (d) => !(d.travail_id === travailId && d.bloque_par_id === prerequisId));
   return enregistrer(backend.supprimer('dependances', { travail_id: travailId, bloque_par_id: prerequisId }));

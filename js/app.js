@@ -8,6 +8,8 @@
 //   #/chantier/ID          détail d'un chantier (#/chantier/ID/kanban)
 //   #/chantier/ID/modifier modification du chantier et de ses phases
 //   #/travail/ID           fiche d'un travail
+//   #/travail/nouveau      fiche d'un travail en cours de création
+//   #/courses              achats à faire, tous travaux confondus
 //   #/reglages             réglages
 // =====================================================================
 
@@ -18,6 +20,7 @@ import { brancher, preparer, recharger, ecrituresEnCours } from './donnees.js';
 import { vueListe, vueKanban } from './vues/travaux.js';
 import { vueChantiers, vueChantier, vueModifierChantier } from './vues/chantiers.js';
 import { vueTravail } from './vues/travail.js';
+import { vueCourses, nombreCourses } from './vues/courses.js';
 import { vueReglages } from './vues/reglages.js';
 
 const app = document.getElementById('app');
@@ -33,6 +36,7 @@ function choisirVue() {
     case 'chantiers': return vueChantiers();
     case 'chantier': return option === 'modifier' ? vueModifierChantier(id) : vueChantier(id, option === 'kanban');
     case 'travail': return vueTravail(id);
+    case 'courses': return vueCourses();
     case 'reglages': return vueReglages();
     default: return vueListe();
   }
@@ -55,24 +59,26 @@ function rendre() {
       <a href="${v.bascule.kanban}" class="${v.bascule.actif === 'kanban' ? 'actif' : ''}">▥ Kanban</a>
     </div>` : '';
   const fab = v.sansFab ? '' : (() => {
-    const f = v.fab || { action: 'ajout-rapide', libelle: 'Nouveau travail' };
-    return `<button class="fab" data-action="${f.action}" ${f.chantier ? `data-chantier="${f.chantier}"` : ''} aria-label="${f.libelle}"><span>+</span><span class="fab-texte">${f.libelle}</span></button>`;
+    const f = v.fab || { action: 'nouveau-travail', libelle: 'Nouveau travail' };
+    return `<button class="fab" data-action="${f.action}" ${f.chantier ? `data-chantier="${f.chantier}"` : ''} aria-label="${f.libelle}" title="${f.libelle}"><span>+</span><span class="fab-texte">${f.libelle}</span></button>`;
   })();
-  const onglet = (cle, href, icone, libelle) =>
-    `<a href="${href}" class="${v.onglet === cle ? 'actif' : ''}"><span aria-hidden="true">${icone}</span>${libelle}</a>`;
+  const onglet = (cle, href, icone, libelle, pastille = 0) =>
+    `<a href="${href}" class="${v.onglet === cle ? 'actif' : ''}"><span aria-hidden="true">${icone}</span>${libelle}${pastille ? `<b class="pastille" aria-label="${pastille} à acheter">${pastille}</b>` : ''}</a>`;
 
   app.innerHTML = `
     <nav class="navigation">
       <div class="marque">🏠 Travaux</div>
       ${onglet('travaux', '#/', '✓', 'Travaux')}
       ${onglet('chantiers', '#/chantiers', '🏗', 'Chantiers')}
+      ${onglet('courses', '#/courses', '🛒', 'Courses', nombreCourses())}
       ${onglet('reglages', '#/reglages', '⚙', 'Réglages')}
     </nav>
     <div class="page${v.large ? ' page-large' : ''}">
       <header class="entete">
-        ${v.retour ? `<a class="retour" href="${v.retour}" aria-label="Retour">‹</a>` : ''}
+        ${v.retour ? `<a class="retour" href="${v.retour}" aria-label="Retour" ${v.retourAction ? `data-action="${v.retourAction}"` : ''}>‹</a>` : ''}
         <h1>${esc(v.titre)}</h1>
         ${bascule}
+        ${v.valider ? `<button class="valider" data-action="${v.valider}"><span aria-hidden="true">✓</span> Valider</button>` : ''}
       </header>
       ${backend.mode === 'demo' ? '<div class="bandeau-demo">Mode démo : données enregistrées sur cet appareil uniquement.</div>' : ''}
       <main class="contenu">${v.contenu}</main>
@@ -166,6 +172,8 @@ function brancherEvenements() {
     fermerFeuille();
     window.scrollTo(0, 0);
     rendre();
+    // Fiche de création : le curseur se place directement dans l'intitulé.
+    app.querySelector('[data-autofocus]')?.focus();
   });
 }
 

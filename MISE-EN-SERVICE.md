@@ -97,3 +97,26 @@ aucune donnée n'est perdue.
      **Ajouter à l'écran d'accueil**).
 
 Sur ordinateur, ajoutez simplement l'adresse à vos favoris.
+
+---
+
+## Mise à jour V1.1 — activer la liste d'achats (une fois, 2 minutes)
+
+La V1.1 ajoute une liste d'achats dans chaque travail et l'écran « Courses ».
+Il faut créer une nouvelle table dans la base. **À faire avant la mise en
+ligne de la V1.1** (sinon l'application marche, mais la liste d'achats
+affiche « pas encore activée »).
+
+1. Ouvrez https://supabase.com › votre projet `travaux-maison`.
+2. Menu de gauche › **SQL Editor** › **New query** (ou **+**).
+3. Collez tout le contenu du fichier
+   `supabase/migrations/2026-12-05-achats.sql`, puis cliquez **Run**.
+   Le message attendu est « Success. No rows returned ».
+   Sans danger si on le relance par erreur : rien n'est effacé.
+4. Rechargez l'application : la section « Liste d'achats » apparaît dans la
+   fiche des travaux.
+
+**Sauvegarde quotidienne** : le fichier `sauvegarde/sauvegarder.mjs` a été mis
+à jour pour inclure les achats ; il doit être recopié dans le dépôt privé
+`travaux-maison-sauvegardes` (je m'en charge si vous me donnez accès au dépôt
+dans la session).
