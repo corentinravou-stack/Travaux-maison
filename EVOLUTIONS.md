@@ -12,6 +12,13 @@ traitées ensemble, après 2 à 3 semaines d'utilisation.
 - **Ouvrir directement la fiche complète à la création d'un travail**, au lieu
   de la feuille d'ajout rapide (intitulé, pièce, priorité) suivie de « Plus de
   détails ». À combiner avec le bouton « ✓ Valider » ci-dessus.
+- **Liste d'achats dans chaque travail** : liste libre de choses à acheter
+  (« 2 sacs de plâtre », « chevilles 6 mm »…). On tape une ligne pour l'ajouter,
+  on la coche quand c'est acheté, on peut la modifier ou la supprimer.
+  Technique : nouvelle table `achats` (travail, libellé, acheté oui/non, ordre),
+  donc une migration SQL à exécuter dans Supabase.
+- *Proposé, à confirmer* : écran « Courses » qui regroupe tous les achats non
+  cochés de tous les travaux, pour faire les courses en une fois au magasin.
 - *Proposé, à confirmer* : bouton « Changer mon mot de passe » dans Réglages.
 
 ## Déjà corrigé
